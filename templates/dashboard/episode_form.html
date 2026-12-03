@@ -1,0 +1,21 @@
+{% extends 'dashboard/_layout.html' %}
+
+{% block dash_content %}
+<div class="af-section-header">
+  <h1 class="af-section-title">Edit Episode: {{ anime.title }} S{{ episode.season_number }}E{{ episode.episode_number }}</h1>
+  <a class="af-btn af-btn-glass af-btn-sm" href="{% url 'dashboard:anime_edit' pk=anime.pk %}">← Back to Anime</a>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="af-panel">
+  {% csrf_token %}
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;">
+    {% for field in form %}
+    <div class="af-form-group" {% if field.name == 'synopsis' %}style="grid-column:1/-1;"{% endif %}>
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+    </div>
+    {% endfor %}
+  </div>
+  <button type="submit" class="af-btn af-btn-primary">Save Episode</button>
+</form>
+{% endblock %}

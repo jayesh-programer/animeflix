@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}{% if active_genre %}{{ active_genre.name }} Anime{% else %}Browse Anime{% endif %} — ANIMEFLIX{% endblock %}
+
+{% block content %}
+<div class="af-container" style="padding-top:2rem;">
+  <div class="af-section-header">
+    <div>
+      <h1 class="af-section-title" style="font-size:2rem;">
+        {% if active_genre %}{{ active_genre.name }} Anime{% else %}Browse Catalog{% endif %}
+      </h1>
+      <p style="margin:0.35rem 0 0;color:var(--text-muted);">
+        {% if active_genre and active_genre.description %}{{ active_genre.description }}{% else %}Filter by genre, release year, popularity, and rating.{% endif %}
+      </p>
+    </div>
+    <span class="af-genre-tag" id="af-browse-count">{{ animes|length }} titles</span>
+  </div>
+
+  <!-- Separate Category Pills -->
+  <div class="af-genre-strip">
+    <a class="af-pill {% if not active_genre %}active{% endif %}" href="{% url 'catalog:browse' %}">All Genres</a>
+    {% for g in genres %}
+    <a class="af-pill {% if active_genre and active_genre.id == g.id %}active{% endif %}" href="{% url 'catalog:category_detail' slug=g.slug %}">
+      {{ g.name }} <span style="opacity:0.65;font-size:0.75rem;">({{ g.anime_count }})</span>
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- Filter Controls -->
+  <form id="af-browse-filters" method="get" class="af-panel" style="margin-bottom:1.8rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem;align-items:end;">
+    <div>
+      <label style="font-size:0.78rem;color:var(--text-muted);display:block;margin-bottom:0.35rem;">Genre</label>
+      <select name="genre" class="af-input">
+        <option value="">All Genres</option>
+        {% for g in genres %}
+        <option value="{{ g.slug }}" {% if filters.genre == g.slug %}selected{% endif %}>{{ g.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label style="font-size:0.78rem;color:var(--text-muted);display:block;margin-bottom:0.35rem;">Release Year</label>
+      <select name="year" class="af-input">
+        <option value="">Any Year</option>
+        {% for y in years %}
+        <option value="{{ y }}" {% if filters.year == y|stringformat:"s" %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label style="font-size:0.78rem;color:var(--text-muted);display:block;margin-bottom:0.35rem;">Minimum Rating</label>
+      <select name="rating" class="af-input">
+        <option value="">Any Rating</option>
+        <option value="9.0" {% if filters.rating == "9.0" %}selected{% endif %}>9.0+ Masterpiece</option>
+        <option value="8.0" {% if filters.rating == "8.0" %}selected{% endif %}>8.0+ Great</option>
+        <option value="7.0" {% if filters.rating == "7.0" %}selected{% endif %}>7.0+ Good</option>
+      </select>
+    </div>
+    <div>
+      <label style="font-size:0.78rem;color:var(--text-muted);display:block;margin-bottom:0.35rem;">Sort By</label>
+      <select name="sort" class="af-input">
+        <option value="trending" {% if filters.sort == "trending" %}selected{% endif %}>Trending</option>
+        <option value="popular" {% if filters.sort == "popular" %}selected{% endif %}>Most Popular</option>
+        <option value="rating" {% if filters.sort == "rating" %}selected{% endif %}>Top Rated</option>
+        <option value="newest" {% if filters.sort == "newest" %}selected{% endif %}>Newest Releases</option>
+        <option value="title" {% if filters.sort == "title" %}selected{% endif %}>Title (A-Z)</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:0.5rem;">
+      <button type="submit" class="af-btn af-btn-primary af-btn-sm" style="flex:1;">Apply</button>
+      <a href="{% url 'catalog:browse' %}" class="af-btn af-btn-glass af-btn-sm">Reset</a>
+    </div>
+  </form>
+
+  <!-- Anime Grid -->
+  <div class="af-grid" id="af-browse-grid">
+    {% for anime in animes %}
+      {% include 'partials/_anime_card.html' with anime=anime %}
+    {% empty %}
+      <div class="af-panel" style="grid-column:1/-1;text-align:center;">
+        <p>No anime matched your filter selection.</p>
+        <a class="af-btn af-btn-primary af-btn-sm" href="{% url 'catalog:browse' %}">View All Anime</a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

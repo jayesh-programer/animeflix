@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block title %}{{ anime.title }} — ANIMEFLIX{% endblock %}
+{% block meta_description %}{{ anime.synopsis|truncatewords:28 }}{% endblock %}
+
+{% block content %}
+<section class="af-detail-banner">
+  <img class="af-detail-banner-img" src="{{ anime.get_banner }}" alt="{{ anime.title }}" />
+  <div class="af-detail-banner-overlay"></div>
+  <div class="af-container">
+    <div class="af-detail-layout">
+      <img class="af-detail-poster" src="{{ anime.get_poster }}" alt="{{ anime.title }}" />
+      <div>
+        <div class="af-hero-meta">
+          <span class="af-rating-pill">★ {{ anime.rating }} / 10</span>
+          <span>{{ anime.release_year }}</span>
+          {% if anime.season %}<span>• {{ anime.get_season_display }}</span>{% endif %}
+          <span>• Season {{ anime.season_number }}</span>
+          <span>• {{ anime.get_status_display }}</span>
+        </div>
+        <h1 class="af-hero-title" style="margin-bottom:0.35rem;">{{ anime.title }}</h1>
+        {% if anime.alternative_title %}
+        <p style="margin:0 0 1rem;color:var(--blue-soft);font-weight:600;">{{ anime.alternative_title }}</p>
+        {% endif %}
+
+        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:1.15rem;">
+          {% for g in anime.genres.all %}
+          <a class="af-genre-tag" href="{% url 'catalog:category_detail' slug=g.slug %}">{{ g.name }}</a>
+          {% endfor %}
+        </div>
+
+        <p style="color:var(--text-secondary);max-width:780px;margin:0 0 1.4rem;">{{ anime.synopsis }}</p>
+
+        <div class="af-hero-actions" style="align-items:center;">
+          {% if watch_target %}
+          <a class="af-btn af-btn-primary" href="{{ watch_target.get_absolute_url }}">
+            ▶ {% if episode_progress %}Continue Watching{% else %}Watch Episode 1{% endif %}
+          </a>
+          {% endif %}
+          <button type="button" class="af-btn af-btn-glass" data-fav-anime="{{ anime.id }}">
+            {% if is_favorited %}♥ Favorited{% else %}♡ Favorite{% endif %}
+          </button>
+          <select id="af-watchlist-select" data-anime-id="{{ anime.id }}" class="af-input" style="width:auto;min-width:170px;">
+            <option value="">+ Add to Watchlist</option>
+            <option value="WATCHING" {% if watchlist_item and watchlist_item.status == 'WATCHING' %}selected{% endif %}>Watching</option>
+            <option value="PLAN_TO_WATCH" {% if watchlist_item and watchlist_item.status == 'PLAN_TO_WATCH' %}selected{% endif %}>Plan to Watch</option>
+            <option value="COMPLETED" {% if watchlist_item and watchlist_item.status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+            <option value="ON_HOLD" {% if watchlist_item and watchlist_item.status == 'ON_HOLD' %}selected{% endif %}>On Hold</option>
+            {% if watchlist_item %}
+            <option value="REMOVE">Remove from Watchlist</option>
+            {% endif %}
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="af-container">
+  <!-- Metadata Grid -->
+  <div class="af-info-grid">
+    <div class="af-info-box">
+      <div class="af-info-label">Season & Episodes</div>
+      <div class="af-info-val">Season {{ anime.season_number }} • {{ anime.total_episodes }} Episodes</div>
+    </div>
+    <div class="af-info-box">
+      <div class="af-info-label">Studio</div>
+      <div class="af-info-val">{{ anime.studio|default:"Official Studio" }}</div>
+    </div>
+    <div class="af-info-box">
+      <div class="af-info-label">Audio Languages</div>
+      <div class="af-info-val">{{ anime.audio_languages }}</div>
+    </div>
+    <div class="af-info-box">
+      <div class="af-info-label">Subtitles</div>
+      <div class="af-info-val">{{ anime.subtitle_languages }}</div>
+    </div>
+    <div class="af-info-box">
+      <div class="af-info-label">Popularity Rank</div>
+      <div class="af-info-val">{{ anime.popularity }} Fans</div>
+    </div>
+  </div>
+
+  <!-- Episode List -->
+  <section class="af-section">
+    <div class="af-section-header">
+      <h2 class="af-section-title">Episodes ({{ episodes|length }})</h2>
+    </div>
+    <div class="af-ep-grid">
+      {% for ep in episodes %}
+      <a class="af-ep-card" href="{{ ep.get_absolute_url }}">
+        <img class="af-ep-thumb" src="{{ ep.get_thumbnail }}" alt="{{ ep.title }}" loading="lazy" />
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:0.75rem;font-weight:800;color:var(--blue-neon);">
+            S{{ ep.season_number }} • EP {{ ep.episode_number }}
+            {% if not ep.is_available %}
+              <span style="color:var(--warning);margin-left:0.4rem;">Unavailable</span>
+            {% endif %}
+          </div>
+          <div style="font-weight:700;font-size:0.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ ep.title }}</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);">{{ ep.duration_minutes }} min</div>
+        </div>
+      </a>
+      {% empty %}
+      <div class="af-panel">Episodes are being licensed and uploaded soon.</div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Characters -->
+  {% if characters %}
+  <section class="af-section">
+    <div class="af-section-header">
+      <h2 class="af-section-title">Characters & Voice Cast</h2>
+    </div>
+    <div class="af-rail">
+      {% for ch in characters %}
+      <div class="af-panel" style="padding:0.85rem;min-width:170px;">
+        {% if ch.image_url %}
+        <img src="{{ ch.image_url }}" alt="{{ ch.name }}" loading="lazy" style="width:100%;height:175px;object-fit:cover;border-radius:10px;margin-bottom:0.6rem;" />
+        {% endif %}
+        <div style="font-weight:700;font-size:0.92rem;">{{ ch.name }}</div>
+        <div style="font-size:0.76rem;color:var(--blue-soft);">{{ ch.get_role_display }}</div>
+        {% if ch.voice_actor %}
+        <div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.2rem;">CV: {{ ch.voice_actor }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Related Anime Recommendations -->
+  {% if related_animes %}
+  <section class="af-section">
+    <div class="af-section-header">
+      <h2 class="af-section-title">Related Anime Recommendations</h2>
+    </div>
+    <div class="af-rail">
+      {% for rel in related_animes %}
+        {% include 'partials/_anime_card.html' with anime=rel %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

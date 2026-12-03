@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Join Free — ANIMEFLIX{% endblock %}
+
+{% block content %}
+<div class="af-container" style="max-width:480px;padding:3rem 1.5rem;">
+  <div class="af-panel">
+    <h1 class="af-section-title" style="margin-bottom:0.4rem;">Create Your Account</h1>
+    <p style="color:var(--text-muted);margin:0 0 1.4rem;font-size:0.9rem;">Track episodes, build your watchlist, and unlock tailored anime picks.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="af-form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<div style="color:#fca5a5;font-size:0.8rem;margin-top:0.25rem;">{{ field.errors|striptags }}</div>{% endif %}
+      </div>
+      {% endfor %}
+      <button type="submit" class="af-btn af-btn-primary" style="width:100%;">Create Account</button>
+    </form>
+
+    <p style="margin:1.2rem 0 0;font-size:0.86rem;color:var(--text-muted);text-align:center;">
+      Already have an account? <a href="{% url 'accounts:login' %}" style="color:var(--blue-neon);font-weight:700;">Sign In</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

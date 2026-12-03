@@ -1,0 +1,45 @@
+{% extends 'dashboard/_layout.html' %}
+
+{% block dash_content %}
+<h1 class="af-section-title" style="margin-bottom:1.25rem;">Manage Users</h1>
+
+<div class="af-panel" style="overflow-x:auto;">
+  <table class="af-table">
+    <thead>
+      <tr>
+        <th>Username</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td><strong>{{ u.username }}</strong></td>
+        <td>{{ u.email|default:"—" }}</td>
+        <td>{% if u.is_staff %}<span style="color:var(--blue-neon);font-weight:700;">Admin / Staff</span>{% else %}Member{% endif %}</td>
+        <td>{% if u.is_active %}✅ Active{% else %}⛔ Suspended{% endif %}</td>
+        <td style="display:flex;gap:0.45rem;">
+          {% if u != request.user %}
+          <form method="post" action="{% url 'dashboard:user_toggle_status' pk=u.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="toggle_active" />
+            <button type="submit" class="af-btn af-btn-glass af-btn-sm">{% if u.is_active %}Suspend{% else %}Activate{% endif %}</button>
+          </form>
+          <form method="post" action="{% url 'dashboard:user_toggle_status' pk=u.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="toggle_staff" />
+            <button type="submit" class="af-btn af-btn-glass af-btn-sm">{% if u.is_staff %}Revoke Admin{% else %}Make Admin{% endif %}</button>
+          </form>
+          {% else %}
+          <span style="font-size:0.8rem;color:var(--text-muted);">Current Session</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

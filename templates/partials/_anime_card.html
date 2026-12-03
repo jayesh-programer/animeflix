@@ -1,0 +1,34 @@
+<article class="af-card">
+  <a href="{{ anime.get_absolute_url }}">
+    <div class="af-card-poster-wrap">
+      <img
+        class="af-card-poster"
+        src="{{ anime.get_poster }}"
+        alt="{{ anime.title }}"
+        loading="lazy"
+      />
+      <div class="af-card-top-badges">
+        <span class="af-badge-score">★ {{ anime.rating }}</span>
+        <span class="af-badge-ep">{{ anime.total_episodes }} Ep</span>
+      </div>
+      <div class="af-card-overlay">
+        <span class="af-btn af-btn-primary af-btn-sm">▶ Watch Now</span>
+        <span style="font-size:0.76rem;color:#cbd5e1;">
+          {% for g in anime.genres.all|slice:":2" %}{{ g.name }}{% if not forloop.last %} • {% endif %}{% endfor %}
+        </span>
+      </div>
+    </div>
+    {% if progress_percent %}
+    <div class="af-progress-track">
+      <div class="af-progress-fill" style="width:{{ progress_percent }}%;"></div>
+    </div>
+    {% endif %}
+    <div class="af-card-body">
+      <h3 class="af-card-title" title="{{ anime.title }}">{{ anime.title }}</h3>
+      <p class="af-card-sub">
+        <span>{{ anime.release_year }}</span>
+        <span>{% if subtitle_label %}{{ subtitle_label }}{% else %}{{ anime.get_status_display }}{% endif %}</span>
+      </p>
+    </div>
+  </a>
+</article>

@@ -1,0 +1,65 @@
+{% extends 'dashboard/_layout.html' %}
+
+{% block dash_content %}
+<h1 class="af-section-title" style="margin-bottom:1.25rem;">Manage Featured Hero Banner</h1>
+
+<div class="af-panel" style="margin-bottom:1.5rem;">
+  <h2 style="margin-top:0;font-size:1.15rem;color:var(--blue-neon);">Currently Featured ({{ featured|length }})</h2>
+  <table class="af-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Rating</th>
+        <th>Trending Score</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for anime in featured %}
+      <tr>
+        <td><strong>{{ anime.title }}</strong></td>
+        <td>★ {{ anime.rating }}</td>
+        <td>{{ anime.trending_score }}</td>
+        <td>
+          <form method="post" action="{% url 'dashboard:anime_toggle_featured' pk=anime.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="af-btn af-btn-danger af-btn-sm">Remove from Hero</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" style="color:var(--text-muted);">No featured anime selected yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="af-panel">
+  <h2 style="margin-top:0;font-size:1.15rem;">Promote Top Trending Anime</h2>
+  <table class="af-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Year</th>
+        <th>Rating</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for anime in candidates %}
+      <tr>
+        <td><strong>{{ anime.title }}</strong></td>
+        <td>{{ anime.release_year }}</td>
+        <td>★ {{ anime.rating }}</td>
+        <td>
+          <form method="post" action="{% url 'dashboard:anime_toggle_featured' pk=anime.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="af-btn af-btn-primary af-btn-sm">+ Feature on Hero</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

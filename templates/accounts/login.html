@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Sign In — ANIMEFLIX{% endblock %}
+
+{% block content %}
+<div class="af-container" style="max-width:460px;padding:3.5rem 1.5rem;">
+  <div class="af-panel">
+    <h1 class="af-section-title" style="margin-bottom:0.4rem;">Sign In to ANIMEFLIX</h1>
+    <p style="color:var(--text-muted);margin:0 0 1.4rem;font-size:0.9rem;">Access your favorites, watchlist, and continue watching across devices.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+      <div style="color:#fca5a5;margin-bottom:1rem;font-size:0.88rem;">{{ form.non_field_errors }}</div>
+      {% endif %}
+      <div class="af-form-group">
+        <label for="id_username">Username</label>
+        {{ form.username }}
+      </div>
+      <div class="af-form-group">
+        <label for="id_password">Password</label>
+        {{ form.password }}
+      </div>
+      <button type="submit" class="af-btn af-btn-primary" style="width:100%;margin-top:0.5rem;">Sign In</button>
+    </form>
+
+    <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border-subtle);font-size:0.84rem;color:var(--text-muted);">
+      <p style="margin:0 0 0.4rem;">New to ANIMEFLIX? <a href="{% url 'accounts:signup' %}" style="color:var(--blue-neon);font-weight:700;">Create a free account</a></p>
+      <p style="margin:0;">Demo User: <code>otaku</code> / <code>AnimeFlixUser123!</code><br/>Demo Admin: <code>admin</code> / <code>AnimeFlixAdmin123!</code></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

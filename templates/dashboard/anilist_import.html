@@ -1,0 +1,43 @@
+{% extends 'dashboard/_layout.html' %}
+
+{% block dash_content %}
+<h1 class="af-section-title" style="margin-bottom:0.4rem;">AniList API Importer</h1>
+<p style="color:var(--text-muted);margin:0 0 1.25rem;">Search the official AniList GraphQL API and import authorized metadata, posters, banners, characters, and trailers in one click.</p>
+
+<form method="get" class="af-panel" style="display:flex;gap:0.75rem;margin-bottom:1.5rem;padding:0.9rem;">
+  <input type="search" name="q" value="{{ query }}" class="af-input" placeholder="Search AniList (e.g. Solo Leveling, Frieren, Jujutsu Kaisen)..." />
+  <button type="submit" class="af-btn af-btn-primary af-btn-sm">Search AniList</button>
+</form>
+
+{% if error %}
+<div class="af-panel" style="border-color:var(--danger);color:#fca5a5;margin-bottom:1rem;">{{ error }}</div>
+{% endif %}
+
+{% if results %}
+<div class="af-grid">
+  {% for item in results %}
+  <div class="af-card">
+    <div class="af-card-poster-wrap">
+      <img class="af-card-poster" src="{{ item.coverImage.extraLarge|default:item.coverImage.large }}" alt="{{ item.title.romaji }}" loading="lazy" />
+      <div class="af-card-top-badges">
+        <span class="af-badge-score">{{ item.seasonYear|default:"TBA" }}</span>
+      </div>
+    </div>
+    <div class="af-card-body">
+      <h3 class="af-card-title">{{ item.title.english|default:item.title.romaji }}</h3>
+      <p class="af-card-sub" style="margin-bottom:0.7rem;"><span>{{ item.genres|join:", "|truncatechars:26 }}</span></p>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="anilist_id" value="{{ item.id }}" />
+        {% if item.id in existing_ids %}
+        <button type="submit" class="af-btn af-btn-glass af-btn-sm" style="width:100%;">↻ Sync / Update</button>
+        {% else %}
+        <button type="submit" class="af-btn af-btn-primary af-btn-sm" style="width:100%;">+ Import to ANIMEFLIX</button>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

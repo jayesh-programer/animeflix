@@ -1,0 +1,75 @@
+{% extends 'dashboard/_layout.html' %}
+
+{% block dash_content %}
+<div class="af-section-header">
+  <h1 class="af-section-title">{% if is_new %}Add New Anime{% else %}Edit: {{ anime.title }}{% endif %}</h1>
+  <a class="af-btn af-btn-glass af-btn-sm" href="{% url 'dashboard:anime_list' %}">← Back to List</a>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="af-panel" style="margin-bottom:2rem;">
+  {% csrf_token %}
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;">
+    {% for field in form %}
+    <div class="af-form-group" {% if field.name == 'synopsis' or field.name == 'genres' %}style="grid-column:1/-1;"{% endif %}>
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.errors %}<div style="color:#fca5a5;font-size:0.8rem;">{{ field.errors|striptags }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <button type="submit" class="af-btn af-btn-primary">{% if is_new %}Create Anime{% else %}Save Anime Changes{% endif %}</button>
+</form>
+
+{% if not is_new %}
+<div class="af-panel" style="margin-bottom:1.5rem;">
+  <h2 style="margin-top:0;font-family:'Outfit',sans-serif;">Add Licensed Episode</h2>
+  <form method="post" action="{% url 'dashboard:episode_add' anime_pk=anime.pk %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.9rem;">
+      {% for field in ep_form %}
+      <div class="af-form-group" {% if field.name == 'synopsis' %}style="grid-column:1/-1;"{% endif %}>
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+      </div>
+      {% endfor %}
+    </div>
+    <button type="submit" class="af-btn af-btn-primary af-btn-sm">+ Add Episode</button>
+  </form>
+</div>
+
+<div class="af-panel" style="overflow-x:auto;">
+  <h2 style="margin-top:0;font-family:'Outfit',sans-serif;">Existing Episodes ({{ episodes|length }})</h2>
+  <table class="af-table">
+    <thead>
+      <tr>
+        <th>Ep</th>
+        <th>Title</th>
+        <th>Source</th>
+        <th>Available</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ep in episodes %}
+      <tr>
+        <td>S{{ ep.season_number }}E{{ ep.episode_number }}</td>
+        <td>{{ ep.title }}</td>
+        <td>{{ ep.get_video_source_type_display }}</td>
+        <td>{% if ep.is_available %}✅ Yes{% else %}⚠️ Unavailable{% endif %}</td>
+        <td style="display:flex;gap:0.45rem;">
+          <a class="af-btn af-btn-glass af-btn-sm" href="{% url 'dashboard:episode_edit' pk=ep.pk %}">Edit</a>
+          <a class="af-btn af-btn-glass af-btn-sm" href="{{ ep.get_absolute_url }}">Watch</a>
+          <form method="post" action="{% url 'dashboard:episode_delete' pk=ep.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="af-btn af-btn-danger af-btn-sm">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" style="color:var(--text-muted);">No episodes added yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

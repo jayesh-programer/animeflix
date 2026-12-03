@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — ANIMEFLIX{% endblock %}
+
+{% block content %}
+<div class="af-container">
+  <div class="af-dash-layout">
+    <aside class="af-panel" style="align-self:start;">
+      <h2 style="margin:0 0 1rem;font-family:'Outfit',sans-serif;font-size:1.15rem;color:var(--blue-neon);">
+        ⚡ Admin Studio
+      </h2>
+      <nav class="af-dash-nav">
+        <a class="af-dash-link {% if active_tab == 'overview' %}active{% endif %}" href="{% url 'dashboard:home' %}">Overview</a>
+        <a class="af-dash-link {% if active_tab == 'anime' %}active{% endif %}" href="{% url 'dashboard:anime_list' %}">Anime & Episodes</a>
+        <a class="af-dash-link {% if active_tab == 'featured' %}active{% endif %}" href="{% url 'dashboard:featured_manage' %}">Featured Hero</a>
+        <a class="af-dash-link {% if active_tab == 'genres' %}active{% endif %}" href="{% url 'dashboard:genre_manage' %}">Manage Genres</a>
+        <a class="af-dash-link {% if active_tab == 'users' %}active{% endif %}" href="{% url 'dashboard:user_manage' %}">Manage Users</a>
+        <a class="af-dash-link {% if active_tab == 'anilist' %}active{% endif %}" href="{% url 'dashboard:anilist_import' %}">AniList API Importer</a>
+      </nav>
+    </aside>
+
+    <div>
+      {% block dash_content %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}

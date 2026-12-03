@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}{{ user.username }}'s Profile — ANIMEFLIX{% endblock %}
+
+{% block content %}
+<div class="af-container" style="padding-top:2rem;">
+  <!-- Profile Header -->
+  <div class="af-panel" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1.5rem;margin-bottom:2rem;">
+    <div style="display:flex;align-items:center;gap:1.2rem;">
+      {% if profile.avatar_image %}
+      <img src="{{ profile.avatar_image.url }}" alt="{{ user.username }}" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid var(--blue-neon);" />
+      {% else %}
+      <div style="width:76px;height:76px;border-radius:50%;background:{{ profile.avatar_color }};display:grid;place-items:center;font-size:1.8rem;font-weight:900;color:#fff;">
+        {{ user.username|slice:":1"|upper }}
+      </div>
+      {% endif %}
+      <div>
+        <h1 style="margin:0;font-family:'Outfit',sans-serif;">{{ user.username }}</h1>
+        <p style="margin:0.2rem 0;color:var(--text-muted);">{{ profile.bio|default:"ANIMEFLIX Member" }}</p>
+        <div style="font-size:0.82rem;color:var(--blue-soft);">
+          {{ favorites|length }} Favorites • {{ watchlist|length }} In Watchlist • {{ recent_history|length }} Episodes Watched
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:0.7rem;">
+      <a class="af-btn af-btn-glass af-btn-sm" href="{% url 'accounts:watchlist' %}">Manage Watchlist</a>
+      {% if user.is_staff %}
+      <a class="af-btn af-btn-primary af-btn-sm" href="{% url 'dashboard:home' %}">Admin Dashboard</a>
+      {% endif %}
+      <a class="af-btn af-btn-danger af-btn-sm" href="{% url 'accounts:logout' %}">Sign Out</a>
+    </div>
+  </div>
+
+  <!-- Continue Watching -->
+  <section class="af-section" id="history" style="padding-top:0;">
+    <h2 class="af-section-title" style="margin-bottom:1rem;">Continue Watching</h2>
+    {% if continue_watching %}
+    <div class="af-rail">
+      {% for h in continue_watching %}
+      <article class="af-card">
+        <a href="{{ h.episode.get_absolute_url }}">
+          <div class="af-card-poster-wrap">
+            <img class="af-card-poster" src="{{ h.anime.get_poster }}" alt="{{ h.anime.title }}" loading="lazy" />
+            <div class="af-card-top-badges">
+              <span class="af-badge-score">Ep {{ h.episode.episode_number }}</span>
+              <span class="af-badge-ep">{{ h.progress_percent }}%</span>
+            </div>
+          </div>
+          <div class="af-progress-track"><div class="af-progress-fill" style="width:{{ h.progress_percent }}%;"></div></div>
+          <div class="af-card-body">
+            <h3 class="af-card-title">{{ h.anime.title }}</h3>
+            <p class="af-card-sub"><span>{{ h.episode.title }}</span></p>
+          </div>
+        </a>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="af-panel" style="color:var(--text-muted);">No in-progress episodes right now.</div>
+    {% endif %}
+  </section>
+
+  <!-- Favorites -->
+  <section class="af-section" id="favorites">
+    <h2 class="af-section-title" style="margin-bottom:1rem;">Favorite Anime ({{ favorites|length }})</h2>
+    {% if favorites %}
+    <div class="af-grid">
+      {% for fav in favorites %}
+        {% include 'partials/_anime_card.html' with anime=fav.anime %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="af-panel" style="color:var(--text-muted);">You haven't favorited any anime yet.</div>
+    {% endif %}
+  </section>
+
+  <!-- Recently Watched Episodes -->
+  <section class="af-section">
+    <h2 class="af-section-title" style="margin-bottom:1rem;">Recently Watched Episodes</h2>
+    <div class="af-ep-grid">
+      {% for h in recent_history %}
+      <a class="af-ep-card" href="{{ h.episode.get_absolute_url }}">
+        <img class="af-ep-thumb" src="{{ h.episode.get_thumbnail }}" alt="{{ h.episode.title }}" loading="lazy" />
+        <div style="min-width:0;">
+          <div style="font-size:0.75rem;color:var(--blue-neon);font-weight:800;">{{ h.anime.title }}</div>
+          <div style="font-weight:700;font-size:0.88rem;">S{{ h.episode.season_number }}E{{ h.episode.episode_number }}: {{ h.episode.title }}</div>
+          <div style="font-size:0.76rem;color:var(--text-muted);">{{ h.progress_percent }}% • {{ h.last_watched_at|timesince }} ago</div>
+        </div>
+      </a>
+      {% empty %}
+      <div class="af-panel" style="color:var(--text-muted);">No watch history recorded yet.</div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Profile Settings Form -->
+  <section class="af-section" style="max-width:680px;">
+    <h2 class="af-section-title" style="margin-bottom:1rem;">Profile & Preferences</h2>
+    <form method="post" enctype="multipart/form-data" class="af-panel">
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="af-form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<div style="color:#fca5a5;font-size:0.8rem;">{{ field.errors|striptags }}</div>{% endif %}
+      </div>
+      {% endfor %}
+      <button type="submit" class="af-btn af-btn-primary">Save Changes</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

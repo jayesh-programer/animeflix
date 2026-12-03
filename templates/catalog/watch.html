@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% block title %}Watch {{ anime.title }}{% if episode %} Ep {{ episode.episode_number }}{% endif %} — ANIMEFLIX{% endblock %}
+
+{% block content %}
+<div class="af-container">
+  <div style="padding-top:1.25rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;">
+    <div>
+      <a href="{{ anime.get_absolute_url }}" style="color:var(--blue-soft);font-size:0.88rem;font-weight:700;">← Back to {{ anime.title }}</a>
+      <h1 style="margin:0.2rem 0 0;font-family:'Outfit',sans-serif;font-size:1.55rem;">
+        {{ anime.title }}
+        {% if episode %} — <span style="color:var(--purple-neon);">S{{ episode.season_number }}E{{ episode.episode_number }}: {{ episode.title }}</span>{% endif %}
+      </h1>
+    </div>
+    <div style="display:flex;gap:0.6rem;">
+      {% if prev_episode %}
+      <a class="af-btn af-btn-glass af-btn-sm" href="{{ prev_episode.get_absolute_url }}">⏮ Prev Ep</a>
+      {% endif %}
+      {% if next_episode %}
+      <a class="af-btn af-btn-primary af-btn-sm" href="{{ next_episode.get_absolute_url }}">Next Ep ⏭</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="af-watch-layout">
+    <div>
+      <!-- Player Shell -->
+      <div
+        class="af-player-shell"
+        id="af-player-shell"
+        data-episode-id="{% if episode %}{{ episode.id }}{% endif %}"
+        data-resume-seconds="{{ resume_seconds }}"
+        data-next-url="{% if next_episode %}{{ next_episode.get_absolute_url }}{% endif %}"
+        data-auth="{% if user.is_authenticated %}true{% else %}false{% endif %}"
+      >
+        {% if episode and episode.has_playable_source %}
+          {% if episode.video_source_type == 'embed' %}
+            <iframe
+              src="{{ episode.embed_url }}"
+              title="{{ episode.title }}"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              allowfullscreen
+              frameborder="0"
+            ></iframe>
+          {% else %}
+            <video id="af-video" preload="metadata" poster="{{ episode.get_thumbnail }}" playsinline>
+              <source src="{{ episode.video_url }}" type="video/mp4" />
+              {% if episode.get_subtitle_en %}
+              <track label="English" kind="subtitles" srclang="en" src="{{ episode.get_subtitle_en }}" default />
+              {% endif %}
+              {% if episode.subtitle_es_url %}
+              <track label="Español" kind="subtitles" srclang="es" src="{{ episode.subtitle_es_url }}" />
+              {% endif %}
+            </video>
+            <div class="af-subtitle-overlay" id="af-subtitle-overlay"></div>
+            <div class="af-player-controls">
+              <input type="range" id="af-seekbar" class="af-seekbar" min="0" max="100" value="0" />
+              <div class="af-controls-row">
+                <div class="af-ctrl-group">
+                  <button type="button" class="af-ctrl-btn" id="af-play-btn">▶ Play</button>
+                  <button type="button" class="af-ctrl-btn" id="af-mute-btn">🔊</button>
+                  <input type="range" id="af-vol-slider" min="0" max="1" step="0.05" value="1" style="width:76px;accent-color:var(--blue-neon);" />
+                  <span id="af-time-label" style="font-size:0.8rem;font-family:monospace;">0:00 / 0:20</span>
+                </div>
+                <div class="af-ctrl-group">
+                  <select id="af-speed-select" class="af-ctrl-select" title="Playback Speed">
+                    <option value="0.5">0.5x</option>
+                    <option value="0.75">0.75x</option>
+                    <option value="1" selected>1.0x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="2">2.0x</option>
+                  </select>
+                  <select id="af-sub-select" class="af-ctrl-select" title="Subtitles">
+                    <option value="en" selected>CC: English</option>
+                    {% if episode.subtitle_es_url %}
+                    <option value="es">CC: Español</option>
+                    {% endif %}
+                    <option value="off">CC: Off</option>
+                  </select>
+                  {% if next_episode %}
+                  <a class="af-ctrl-btn" href="{{ next_episode.get_absolute_url }}">Next ⏭</a>
+                  {% endif %}
+                  <button type="button" class="af-ctrl-btn" id="af-fs-btn">⛶ Fullscreen</button>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        {% else %}
+          <div class="af-unavailable-box">
+            <div style="font-size:2.4rem;">🎬</div>
+            <h2 style="margin:0;color:#fff;">Episode Currently Unavailable</h2>
+            <p style="max-width:480px;color:var(--text-secondary);margin:0;">
+              {% if episode and episode.unavailable_reason %}
+                {{ episode.unavailable_reason }}
+              {% else %}
+                This episode has no authorized stream assigned yet. Please choose another available episode from the playlist.
+              {% endif %}
+            </p>
+            {% if anime.trailer_youtube_id %}
+            <a class="af-btn af-btn-primary af-btn-sm" href="https://www.youtube.com/watch?v={{ anime.trailer_youtube_id }}" target="_blank" rel="noopener">
+              ▶ Watch Official Trailer on YouTube
+            </a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Episode Metadata & Actions -->
+      <div class="af-panel" style="margin-top:1.2rem;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
+          <div>
+            <strong>Audio:</strong> {{ anime.audio_languages }} •
+            <strong>Subtitles:</strong> {{ anime.subtitle_languages }}
+          </div>
+          <div style="display:flex;gap:0.6rem;">
+            <button type="button" class="af-btn af-btn-glass af-btn-sm" data-fav-anime="{{ anime.id }}">
+              {% if is_favorited %}♥ Favorited{% else %}♡ Favorite{% endif %}
+            </button>
+            <a class="af-btn af-btn-glass af-btn-sm" href="{{ anime.get_absolute_url }}">Series Info</a>
+          </div>
+        </div>
+        {% if episode and episode.synopsis %}
+        <p style="margin:0.8rem 0 0;color:var(--text-muted);font-size:0.92rem;">{{ episode.synopsis }}</p>
+        {% endif %}
+      </div>
+
+      {% if anime.trailer_youtube_id %}
+      <div class="af-panel" style="margin-top:1rem;">
+        <details>
+          <summary style="cursor:pointer;font-weight:700;color:var(--blue-soft);">📺 Watch Official Licensed Trailer (YouTube Embed)</summary>
+          <div style="margin-top:0.9rem;aspect-ratio:16/9;border-radius:12px;overflow:hidden;">
+            <iframe width="100%" height="100%" src="https://www.youtube-nocookie.com/embed/{{ anime.trailer_youtube_id }}" title="Official Trailer" frameborder="0" allowfullscreen></iframe>
+          </div>
+        </details>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Episode Selector Sidebar -->
+    <aside class="af-panel" style="max-height:680px;overflow-y:auto;">
+      <h3 style="margin-top:0;font-family:'Outfit',sans-serif;">Episodes ({{ all_episodes|length }})</h3>
+      <div style="display:flex;flex-direction:column;gap:0.65rem;">
+        {% for ep in all_episodes %}
+        <a
+          class="af-ep-card {% if episode and ep.id == episode.id %}is-playing{% endif %}"
+          href="{{ ep.get_absolute_url }}"
+        >
+          <img class="af-ep-thumb" src="{{ ep.get_thumbnail }}" alt="{{ ep.title }}" loading="lazy" style="width:92px;height:56px;" />
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:0.74rem;font-weight:800;color:var(--blue-neon);">
+              EP {{ ep.episode_number }}
+              {% if episode and ep.id == episode.id %}• PLAYING{% endif %}
+              {% if not ep.is_available %}• UNAVAILABLE{% endif %}
+            </div>
+            <div style="font-size:0.86rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ ep.title }}</div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

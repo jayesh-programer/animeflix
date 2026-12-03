@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}My Watchlist — ANIMEFLIX{% endblock %}
+
+{% block content %}
+<div class="af-container" style="padding-top:2rem;">
+  <div class="af-section-header">
+    <h1 class="af-section-title" style="font-size:2rem;">Personal Watchlist</h1>
+  </div>
+
+  <div class="af-genre-strip">
+    <a class="af-pill {% if status_filter == 'ALL' %}active{% endif %}" href="{% url 'accounts:watchlist' %}">All</a>
+    {% for code, label in status_choices %}
+    <a class="af-pill {% if status_filter == code %}active{% endif %}" href="{% url 'accounts:watchlist' %}?status={{ code }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="af-grid">
+    {% for item in items %}
+      {% include 'partials/_anime_card.html' with anime=item.anime subtitle_label=item.get_status_display %}
+    {% empty %}
+      <div class="af-panel" style="grid-column:1/-1;text-align:center;">
+        <p style="color:var(--text-muted);">No anime in this watchlist category yet.</p>
+        <a class="af-btn af-btn-primary af-btn-sm" href="{% url 'catalog:browse' %}">Discover Anime</a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

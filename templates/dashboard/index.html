@@ -1,0 +1,60 @@
+{% extends 'dashboard/_layout.html' %}
+
+{% block dash_content %}
+<div class="af-section-header">
+  <h1 class="af-section-title">Platform Overview</h1>
+  <div style="display:flex;gap:0.6rem;">
+    <a class="af-btn af-btn-glass af-btn-sm" href="{% url 'dashboard:anilist_import' %}">+ Import from AniList</a>
+    <a class="af-btn af-btn-primary af-btn-sm" href="{% url 'dashboard:anime_create' %}">+ Add Anime</a>
+  </div>
+</div>
+
+<div class="af-stat-grid">
+  <div class="af-panel">
+    <div class="af-info-label">Total Anime</div>
+    <div style="font-size:2rem;font-weight:900;color:var(--blue-neon);">{{ total_anime }}</div>
+  </div>
+  <div class="af-panel">
+    <div class="af-info-label">Total Episodes</div>
+    <div style="font-size:2rem;font-weight:900;color:var(--purple-neon);">{{ total_episodes }}</div>
+  </div>
+  <div class="af-panel">
+    <div class="af-info-label">Registered Users</div>
+    <div style="font-size:2rem;font-weight:900;color:var(--success);">{{ total_users }}</div>
+  </div>
+  <div class="af-panel">
+    <div class="af-info-label">Total Stream Views</div>
+    <div style="font-size:2rem;font-weight:900;color:var(--warning);">{{ total_views }}</div>
+  </div>
+</div>
+
+<div class="af-panel">
+  <h2 style="margin-top:0;font-family:'Outfit',sans-serif;font-size:1.2rem;">Recently Updated Anime</h2>
+  <div style="overflow-x:auto;">
+    <table class="af-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Year</th>
+          <th>Rating</th>
+          <th>Featured</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for anime in recent_animes %}
+        <tr>
+          <td><strong>{{ anime.title }}</strong></td>
+          <td>{{ anime.release_year }}</td>
+          <td>★ {{ anime.rating }}</td>
+          <td>{% if anime.is_featured %}<span style="color:var(--blue-neon);font-weight:700;">Featured</span>{% else %}—{% endif %}</td>
+          <td>
+            <a class="af-btn af-btn-glass af-btn-sm" href="{% url 'dashboard:anime_edit' pk=anime.pk %}">Edit</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

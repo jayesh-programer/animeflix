@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090912"/>
+      <stop offset="55%" stop-color="#190b36"/>
+      <stop offset="100%" stop-color="#041c2c"/>
+    </linearGradient>
+    <linearGradient id="neon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#00d4ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#bg)"/>
+  <circle cx="200" cy="250" r="95" fill="none" stroke="url(#neon)" stroke-width="3" opacity="0.7"/>
+  <circle cx="200" cy="250" r="65" fill="none" stroke="#00d4ff" stroke-width="1.5" stroke-dasharray="8 6" opacity="0.6"/>
+  <polygon points="184,220 232,250 184,280" fill="url(#neon)" opacity="0.9"/>
+  <text x="200" y="395" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="26" font-weight="800" letter-spacing="4">ANIMEFLIX</text>
+  <text x="200" y="425" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="13" letter-spacing="2">HIGH-DEF ANIME STREAMING</text>
+</svg>

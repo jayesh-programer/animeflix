@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% block title %}ANIMEFLIX — Watch Free HD Anime Online{% endblock %}
+
+{% block content %}
+<!-- Full-Screen Hero Banner -->
+<section class="af-hero" aria-label="Featured Anime">
+  {% for anime in featured_animes %}
+  <div class="af-hero-slide {% if forloop.first %}is-active{% endif %}">
+    <img class="af-hero-bg" src="{{ anime.get_banner }}" alt="{{ anime.title }}" />
+    <div class="af-hero-overlay"></div>
+    <div class="af-hero-content">
+      <div class="af-hero-box">
+        <div class="af-hero-badge">✦ Featured Spotlight #{{ forloop.counter }}</div>
+        <h1 class="af-hero-title">{{ anime.title }}</h1>
+        <div class="af-hero-meta">
+          <span class="af-rating-pill">★ {{ anime.rating }}</span>
+          <span>{{ anime.release_year }}</span>
+          <span>• {{ anime.duration_label }}</span>
+          {% for g in anime.genres.all|slice:":3" %}
+          <span class="af-genre-tag">{{ g.name }}</span>
+          {% endfor %}
+        </div>
+        <p class="af-hero-desc">{{ anime.synopsis }}</p>
+        <div class="af-hero-actions">
+          {% if anime.first_available_episode %}
+          <a class="af-btn af-btn-primary" href="{{ anime.first_available_episode.get_absolute_url }}">
+            ▶ Watch Now
+          </a>
+          {% else %}
+          <a class="af-btn af-btn-primary" href="{{ anime.get_absolute_url }}">
+            ▶ Watch Now
+          </a>
+          {% endif %}
+          <a class="af-btn af-btn-glass" href="{{ anime.get_absolute_url }}">
+            ℹ More Info
+          </a>
+          <button
+            type="button"
+            class="af-btn af-btn-glass"
+            data-fav-anime="{{ anime.id }}"
+          >
+            {% if anime.id in user_fav_ids %}♥ Favorited{% else %}♡ Favorite{% endif %}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  {% if featured_animes|length > 1 %}
+  <div class="af-hero-dots">
+    {% for anime in featured_animes %}
+    <button type="button" class="af-hero-dot {% if forloop.first %}is-active{% endif %}" aria-label="Slide {{ forloop.counter }}"></button>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+
+<div class="af-container">
+  <!-- Browse by Category Quick Strip -->
+  <section class="af-section" style="padding-bottom:0.5rem;">
+    <div class="af-genre-strip">
+      <a class="af-pill active" href="{% url 'catalog:browse' %}">All Anime</a>
+      {% for g in nav_genres %}
+      <a class="af-pill" href="{% url 'catalog:category_detail' slug=g.slug %}">{{ g.name }}</a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Continue Watching Section -->
+  <section class="af-section">
+    <div class="af-section-header">
+      <h2 class="af-section-title">Continue Watching</h2>
+      {% if user.is_authenticated %}
+      <a class="af-see-all" href="{% url 'accounts:profile' %}#history">View History →</a>
+      {% endif %}
+    </div>
+    {% if continue_watching %}
+    <div class="af-rail">
+      {% for h in continue_watching %}
+      <article class="af-card">
+        <a href="{{ h.episode.get_absolute_url }}">
+          <div class="af-card-poster-wrap">
+            <img class="af-card-poster" src="{{ h.anime.get_poster }}" alt="{{ h.anime.title }}" loading="lazy" />
+            <div class="af-card-top-badges">
+              <span class="af-badge-score">S{{ h.episode.season_number }}E{{ h.episode.episode_number }}</span>
+              <span class="af-badge-ep">{{ h.progress_percent }}%</span>
+            </div>
+            <div class="af-card-overlay">
+              <span class="af-btn af-btn-primary af-btn-sm">▶ Resume</span>
+            </div>
+          </div>
+          <div class="af-progress-track">
+            <div class="af-progress-fill" style="width:{{ h.progress_percent }}%;"></div>
+          </div>
+          <div class="af-card-body">
+            <h3 class="af-card-title">{{ h.anime.title }}</h3>
+            <p class="af-card-sub">
+              <span>Ep {{ h.episode.episode_number }}</span>
+              <span>{{ h.progress_percent }}% watched</span>
+            </p>
+          </div>
+        </a>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="af-panel" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+      <div>
+        <strong>Pick up right where you left off</strong>
+        <p style="margin:0.25rem 0 0;color:var(--text-muted);font-size:0.9rem;">
+          {% if user.is_authenticated %}
+          Start watching any episode and your progress will sync automatically here.
+          {% else %}
+          Sign in or create a free account to sync your Continue Watching queue across sessions.
+          {% endif %}
+        </p>
+      </div>
+      {% if not user.is_authenticated %}
+      <a class="af-btn af-btn-primary af-btn-sm" href="{% url 'accounts:login' %}">Sign In to Sync</a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- Trending Anime -->
+  <section class="af-section">
+    <div class="af-section-header">
+      <h2 class="af-section-title">Trending Now</h2>
+      <a class="af-see-all" href="{% url 'catalog:browse' %}?sort=trending">Explore Trending →</a>
+    </div>
+    <div class="af-rail">
+      {% for anime in trending_animes %}
+        {% include 'partials/_anime_card.html' with anime=anime %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Most Popular Anime -->
+  <section class="af-section">
+    <div class="af-section-header">
+      <h2 class="af-section-title">Most Popular</h2>
+      <a class="af-see-all" href="{% url 'catalog:browse' %}?sort=popular">Explore Popular →</a>
+    </div>
+    <div class="af-rail">
+      {% for anime in popular_animes %}
+        {% include 'partials/_anime_card.html' with anime=anime %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Recently Added -->
+  <section class="af-section">
+    <div class="af-section-header">
+      <h2 class="af-section-title">Recently Added</h2>
+      <a class="af-see-all" href="{% url 'catalog:browse' %}?sort=newest">See Newest →</a>
+    </div>
+    <div class="af-rail">
+      {% for anime in recently_added_animes %}
+        {% include 'partials/_anime_card.html' with anime=anime %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Top Rated Anime -->
+  <section class="af-section">
+    <div class="af-section-header">
+      <h2 class="af-section-title">Top Rated</h2>
+      <a class="af-see-all" href="{% url 'catalog:browse' %}?sort=rating">Highest Rated →</a>
+    </div>
+    <div class="af-rail">
+      {% for anime in top_rated_animes %}
+        {% include 'partials/_anime_card.html' with anime=anime %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Recommended For You -->
+  <section class="af-section">
+    <div class="af-section-header">
+      <h2 class="af-section-title">Recommended For You</h2>
+      <a class="af-see-all" href="{% url 'catalog:random' %}">🎲 Surprise Me</a>
+    </div>
+    <div class="af-rail">
+      {% for anime in recommended_animes %}
+        {% include 'partials/_anime_card.html' with anime=anime %}
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

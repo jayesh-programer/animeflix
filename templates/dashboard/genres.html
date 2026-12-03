@@ -1,0 +1,49 @@
+{% extends 'dashboard/_layout.html' %}
+
+{% block dash_content %}
+<h1 class="af-section-title" style="margin-bottom:1.25rem;">Manage Genres</h1>
+
+<form method="post" class="af-panel" style="margin-bottom:1.5rem;">
+  {% csrf_token %}
+  <h2 style="margin-top:0;font-size:1.1rem;">Add New Genre</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0.9rem;">
+    {% for field in form %}
+    <div class="af-form-group" {% if field.name == 'description' %}style="grid-column:1/-1;"{% endif %}>
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+    </div>
+    {% endfor %}
+  </div>
+  <button type="submit" class="af-btn af-btn-primary af-btn-sm">+ Save Genre</button>
+</form>
+
+<div class="af-panel" style="overflow-x:auto;">
+  <table class="af-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Slug</th>
+        <th>Accent</th>
+        <th>Anime Count</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for g in genres %}
+      <tr>
+        <td><strong>{{ g.name }}</strong></td>
+        <td><code>{{ g.slug }}</code></td>
+        <td><span style="display:inline-block;width:16px;height:16px;border-radius:4px;background:{{ g.accent_color }};vertical-align:middle;"></span> {{ g.accent_color }}</td>
+        <td>{{ g.animes.count }}</td>
+        <td>
+          <form method="post" action="{% url 'dashboard:genre_delete' pk=g.pk %}" onsubmit="return confirm('Delete genre {{ g.name|escapejs }}?');">
+            {% csrf_token %}
+            <button type="submit" class="af-btn af-btn-danger af-btn-sm">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

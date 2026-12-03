@@ -1,0 +1,120 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ user_theme|default:'dark' }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}ANIMEFLIX — Free Anime Streaming Platform{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Stream trending, top-rated, and seasonal anime in HD on ANIMEFLIX with authorized metadata, multi-language subtitles, and personalized watchlists.{% endblock %}" />
+  <meta property="og:title" content="{% block og_title %}ANIMEFLIX — Stream Anime Online{% endblock %}" />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/animeflix.css' %}" />
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <!-- Custom Animated Loading Screen -->
+  <div class="af-preloader" id="af-preloader" aria-hidden="true">
+    <div class="af-preloader-ring"></div>
+    <div class="af-preloader-brand">ANIMEFLIX</div>
+  </div>
+
+  <!-- Glassmorphism Navigation Bar -->
+  <header class="af-navbar" id="af-navbar">
+    <div class="af-nav-inner">
+      <a class="af-logo" href="{% url 'catalog:home' %}">
+        <span class="af-logo-mark">▶</span>
+        <span class="af-logo-text">ANIME<span>FLIX</span></span>
+      </a>
+
+      <nav class="af-nav-links" id="af-nav-links" aria-label="Primary navigation">
+        <a class="af-nav-link" href="{% url 'catalog:home' %}">Home</a>
+        <a class="af-nav-link" href="{% url 'catalog:browse' %}">Browse</a>
+        <div class="af-dropdown">
+          <a class="af-nav-link" href="{% url 'catalog:browse' %}">Categories ▾</a>
+          <div class="af-dropdown-menu">
+            {% for g in nav_genres %}
+            <a class="af-genre-chip" href="{% url 'catalog:category_detail' slug=g.slug %}">{{ g.name }}</a>
+            {% endfor %}
+          </div>
+        </div>
+        <a class="af-nav-link" href="{% url 'catalog:calendar' %}">Calendar</a>
+        <a class="af-nav-link" href="{% url 'catalog:random' %}" title="Surprise me with a random anime">🎲 Random</a>
+        {% if user.is_authenticated %}
+        <a class="af-nav-link" href="{% url 'accounts:watchlist' %}">Watchlist</a>
+        {% endif %}
+        {% if user.is_staff %}
+        <a class="af-nav-link" href="{% url 'dashboard:home' %}" style="color:var(--blue-neon);">Admin Panel</a>
+        {% endif %}
+      </nav>
+
+      <div class="af-search-wrap">
+        <form class="af-search-form" action="{% url 'catalog:search' %}" method="get">
+          <span>🔍</span>
+          <input
+            type="search"
+            name="q"
+            id="af-live-search"
+            class="af-search-input"
+            placeholder="Search anime, genre, character, year..."
+            autocomplete="off"
+            value="{{ request.GET.q|default:'' }}"
+          />
+        </form>
+        <div class="af-search-results" id="af-search-results"></div>
+      </div>
+
+      <div class="af-nav-actions">
+        <button type="button" class="af-icon-btn" id="af-theme-toggle" title="Toggle Dark/Light Theme">☀️</button>
+        {% if user.is_authenticated %}
+          <a class="af-btn af-btn-glass af-btn-sm" href="{% url 'accounts:profile' %}">
+            {{ user.username }}
+          </a>
+        {% else %}
+          <a class="af-btn af-btn-glass af-btn-sm" href="{% url 'accounts:login' %}">Sign In</a>
+          <a class="af-btn af-btn-primary af-btn-sm" href="{% url 'accounts:signup' %}">Join Free</a>
+        {% endif %}
+        <button type="button" class="af-icon-btn af-mobile-toggle" id="af-mobile-toggle" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  {% if messages %}
+  <div class="af-container" style="padding-top:1rem;">
+    {% for message in messages %}
+    <div class="af-panel" style="padding:0.75rem 1.1rem;margin-bottom:0.6rem;border-color:var(--blue-neon);">
+      {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <main class="af-page-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="af-footer">
+    <div class="af-container" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:1.5rem;align-items:center;">
+      <div>
+        <strong style="color:var(--text-primary);font-family:'Outfit',sans-serif;letter-spacing:0.08em;">ANIMEFLIX</strong>
+        <p style="margin:0.35rem 0 0;">Authorized metadata powered by AniList GraphQL API • Licensed & original HD preview streams.</p>
+      </div>
+      <div style="display:flex;gap:1.2rem;flex-wrap:wrap;">
+        <a href="{% url 'catalog:browse' %}">Browse All</a>
+        <a href="{% url 'catalog:calendar' %}">Release Calendar</a>
+        <a href="{% url 'catalog:random' %}">Random Anime</a>
+        <a href="{% url 'catalog:search' %}">Search</a>
+        {% if user.is_staff %}
+        <a href="{% url 'dashboard:home' %}">Admin Dashboard</a>
+        {% endif %}
+      </div>
+    </div>
+  </footer>
+
+  <div class="af-toast-container" id="af-toast-container"></div>
+  <script src="{% static 'js/animeflix.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>
